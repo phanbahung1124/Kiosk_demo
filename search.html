@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm Kiếm Triệu Chứng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-100 to-blue-200 flex flex-col items-center p-6">
+
+  <h1 class="text-2xl font-bold text-blue-700 mb-4">Tìm kiếm triệu chứng</h1>
+
+  <input id="searchInput" type="text" placeholder="Nhập triệu chứng..." 
+         class="border p-3 rounded-lg w-full max-w-md mb-4">
+
+  <!-- ban đầu ẩn -->
+  <div id="results" class="bg-white p-4 rounded-xl shadow-md w-full max-w-md hidden"></div>
+
+  <div class="flex gap-4 mt-6">
+    <button onclick="goBack()" 
+            class="bg-gray-400 hover:bg-gray-500 text-white px-6 py-3 rounded-xl shadow-md">
+      Quay lại
+    </button>
+    <button onclick="goToSelected()" 
+            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl shadow-md">
+      Tiếp tục
+    </button>
+  </div>
+
+  <script>
+    // Dữ liệu demo
+    const data = {
+      "ho": ["Ho khan", "Ho có đờm", "Ho ra máu"],
+      "sốt": ["Sốt nhẹ", "Sốt cao", "Sốt kéo dài"],
+      "đau đầu": ["Đau nửa đầu", "Đau đầu âm ỉ", "Đau đầu từng cơn"]
+    };
+
+    const input = document.getElementById("searchInput");
+    const results = document.getElementById("results");
+
+    input.addEventListener("input", () => {
+      const val = input.value.trim().toLowerCase();
+      results.innerHTML = "";
+
+      if (val) {
+        results.classList.remove("hidden"); // hiện khi có nhập
+        let related = data[val] || [input.value]; // nếu không có trong data → lấy chính input
+        related.forEach(sym => {
+          const div = document.createElement("div");
+          div.className = "py-1";
+          div.innerHTML = `<label><input type="checkbox" name="searchSymptom" value="${sym}"> ${sym}</label>`;
+          results.appendChild(div);
+        });
+      } else {
+        results.classList.add("hidden"); // ẩn khi xoá text
+      }
+    });
+
+    function goToSelected() {
+      const checked = Array.from(document.querySelectorAll("input[name='searchSymptom']:checked"))
+                          .map(cb => cb.value);
+
+      let saved = JSON.parse(localStorage.getItem("selectedSymptoms")) || [];
+      let merged = [...new Set([...saved, ...checked])];
+      localStorage.setItem("selectedSymptoms", JSON.stringify(merged));
+
+      window.location.href = "result.html"; // sang trang kết quả
+    }
+
+    function goBack() {
+      window.location.href = "symptoms.html"; // quay lại trang 2
+    }
+  </script>
+</body>
+</html>
